@@ -18,7 +18,10 @@ export const createOrder = async (req, res) => {
       paymentMethod,
       doorbellName,
       deliveryTime,
+      orderType = "delivery",
     } = req.body;
+
+    const normalizedOrderType = orderType === "takeaway" ? "takeaway" : "delivery";
 
     if (!items?.length) {
       return res
@@ -96,7 +99,10 @@ export const createOrder = async (req, res) => {
       });
     }
 
-    if (!deliveryAddress?.street || !deliveryAddress?.city) {
+    if (
+      normalizedOrderType === "delivery" &&
+      (!deliveryAddress?.street || !deliveryAddress?.city)
+    ) {
       return res.status(400).json({
         message: "Valid street and city in delivery address are required.",
       });
@@ -106,10 +112,21 @@ export const createOrder = async (req, res) => {
       items: orderItems,
       name,
       totalPrice: total,
-      deliveryAddress,
+      orderType: normalizedOrderType,
+      deliveryAddress:
+        normalizedOrderType === "takeaway"
+          ? {
+              street: "Takeaway (Via Frassinago 16b)",
+              city: "Bologna",
+              zipCode: "40123",
+            }
+          : deliveryAddress,
       phoneNumber,
       paymentMethod,
-      doorbellName: doorbellName || "",
+      doorbellName:
+        normalizedOrderType === "takeaway"
+          ? doorbellName || "Takeaway"
+          : doorbellName || "",
       deliveryTime: deliveryTime || null,
       orderNotes: customizations || "",
     });

@@ -57,6 +57,12 @@ const orderSchema = new mongoose.Schema(
       default: "Pending",
     },
     
+    orderType: {
+      type: String,
+      enum: ["delivery", "takeaway"],
+      default: "delivery",
+    },
+
     orderStatus: {
       type: String,
       enum: ["Pending", "Preparing", "Out for Delivery", "Delivered", "Cancelled"],
@@ -69,26 +75,26 @@ const orderSchema = new mongoose.Schema(
 
     doorbellName: {
       type: String,
-      required: [true, "Doorbell name is required"],
+      default: "",
     },
     deliveryTime: {
       type: String,
     },
 
     name: String,
-    
+
     deliveryAddress: {
       street: {
         type: String,
-        required: [true, "Street is required"],
+        default: "",
       },
       city: {
         type: String,
-        required: [true, "City Name is required"],
+        default: "",
       },
       zipCode: {
         type: String,
-        required: [true, "Zip code is required"],
+        default: "",
       },
     },
 
