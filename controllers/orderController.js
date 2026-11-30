@@ -5,7 +5,6 @@ import {
 } from "../utils/realTimeOrders.js";
 import Menu from "../models/MenuModel.js";
 import Order from "../models/OrderModel.js";
-import { log } from "console";
 
 export const createOrder = async (req, res) => {
   try {
@@ -20,8 +19,6 @@ export const createOrder = async (req, res) => {
       doorbellName,
       deliveryTime,
     } = req.body;
-
-    console.log("req.body =>", req.body);
 
     if (!items?.length) {
       return res

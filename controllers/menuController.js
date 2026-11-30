@@ -5,7 +5,8 @@ import mongoose from "mongoose";
 // Get all menu items
 export const getAllMenuItems = async (req, res) => {
   try {
-    const menuItems = await Menu.find();
+    const menuItems = await Menu.find().lean();
+    res.set("Cache-Control", "public, max-age=60, stale-while-revalidate=300");
     res.status(200).json(menuItems);
   } catch (error) {
     res
