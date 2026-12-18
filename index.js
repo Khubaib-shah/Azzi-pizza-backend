@@ -2,9 +2,7 @@ import dotenv from "dotenv";
 dotenv.config();
 import cors from "cors";
 import express from "express";
-import { createServer } from "http";
 import connectDB from "./config/DBconnect.js";
-import { Server } from "socket.io";
 
 import errorMiddleware from "./middleware/errorMiddleware.js";
 import menuRoutes from "./routes/menuRoutes.js";
@@ -12,27 +10,30 @@ import orderRoutes from "./routes/orderRoutes.js";
 import paymentRoutes from "./routes/paymentRoutes.js";
 import restaurantStatusRoute from "./routes/restaurantStatusRoute.js";
 
-
 connectDB();
 
 const app = express();
-const server = createServer(app);
 
-const allowedOrigins = process.env.ALLOWED_ORIGINS.split(",");
+const defaultOrigins = [
+  "https://www.azzipizza.it",
+  "https://azzipizza.it",
+  "http://localhost:5173",
+];
+const envOrigins = (process.env.ALLOWED_ORIGINS || "")
+  .split(",")
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+const allowedOrigins = [...new Set([...defaultOrigins, ...envOrigins])];
 
 export const corsOptions = {
   origin: allowedOrigins,
-  methods: ["GET", "POST", "PUT", "DELETE"],
+  methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
   credentials: true,
 };
 
 app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
-
-export const io = new Server(server, {
-  cors: corsOptions,
-});
 
 app.get("/", (req, res) => {
   res.status(200).json({
@@ -47,8 +48,11 @@ app.use("/api/orders", orderRoutes);
 app.use("/api/payment", paymentRoutes);
 app.use("/api/settings", restaurantStatusRoute);
 
-
 app.use(errorMiddleware);
 
-const PORT = process.env.PORT || 5001;
-server.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+if (!process.env.VERCEL) {
+  const PORT = process.env.PORT || 5001;
+  app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+}
+
+export default app;
