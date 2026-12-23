@@ -5,9 +5,16 @@ import {
 } from "../utils/realTimeOrders.js";
 import Menu from "../models/MenuModel.js";
 import Order from "../models/OrderModel.js";
+import Settings from "../models/restaurantStatus.js";
 
 export const createOrder = async (req, res) => {
   try {
+    const restaurantStatus = await Settings.findOne({ _id: "restaurantStatus" }).lean();
+    if (!restaurantStatus?.isOpen) {
+      return res.status(403).json({
+        message: "Restaurant is currently closed and not accepting orders.",
+      });
+    }
     const {
       items,
       deliveryAddress,
