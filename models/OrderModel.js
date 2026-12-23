@@ -65,8 +65,13 @@ const orderSchema = new mongoose.Schema(
 
     orderStatus: {
       type: String,
-      enum: ["Pending", "Preparing", "Out for Delivery", "Delivered", "Cancelled"],
+      enum: ["Pending", "Preparing", "Out for Delivery", "Ready for Pickup", "Delivered", "Cancelled"],
       default: "Pending",
+    },
+
+    customerFcmToken: {
+      type: String,
+      default: "",
     },
     
     eta: {

@@ -6,9 +6,11 @@ import {
   getOrderById,
   updateOrderStatus,
   deleteOrder,
+  saveOrderFcmToken,
 } from "../controllers/orderController.js";
 
 router.route("/").get(getAllOrders).post(createOrder);
+router.post("/:id/fcm-token", saveOrderFcmToken);
 
 router
   .route("/:id")

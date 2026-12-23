@@ -6,6 +6,7 @@ import {
 import Menu from "../models/MenuModel.js";
 import Order from "../models/OrderModel.js";
 import Settings from "../models/restaurantStatus.js";
+import { sendCustomerPushNotification } from "../utils/firebaseAdmin.js";
 
 export const createOrder = async (req, res) => {
   try {
@@ -26,6 +27,7 @@ export const createOrder = async (req, res) => {
       doorbellName,
       deliveryTime,
       orderType = "delivery",
+      customerFcmToken = "",
     } = req.body;
 
     const normalizedOrderType = orderType === "takeaway" ? "takeaway" : "delivery";
@@ -136,6 +138,7 @@ export const createOrder = async (req, res) => {
           : doorbellName || "",
       deliveryTime: deliveryTime || null,
       orderNotes: customizations || "",
+      customerFcmToken: typeof customerFcmToken === "string" ? customerFcmToken.trim() : "",
     });
     if (paymentMethod === "scan") {
       newOrder.paymentStatus = "Completed";
@@ -319,12 +322,43 @@ export const updateOrderStatus = async (req, res) => {
 
     await sendUpdatedOrder(req.params.id);
 
+    if (
+      orderStatus &&
+      updatedOrder.customerFcmToken &&
+      (orderStatus === "Out for Delivery" || orderStatus === "Ready for Pickup")
+    ) {
+      await sendCustomerPushNotification(updatedOrder.customerFcmToken, updatedOrder);
+    }
+
     res.status(200).json({
       message: "Order updated successfully",
       updatedOrder,
     });
   } catch (error) {
     res.status(500).json({ message: "Error updating order status", error });
+  }
+};
+
+export const saveOrderFcmToken = async (req, res) => {
+  try {
+    const { token } = req.body;
+    if (!token || typeof token !== "string") {
+      return res.status(400).json({ message: "Valid FCM token is required." });
+    }
+
+    const updatedOrder = await Order.findByIdAndUpdate(
+      req.params.id,
+      { customerFcmToken: token.trim() },
+      { new: true }
+    );
+
+    if (!updatedOrder) {
+      return res.status(404).json({ message: "Order not found" });
+    }
+
+    res.status(200).json({ message: "FCM token saved successfully" });
+  } catch (error) {
+    res.status(500).json({ message: "Error saving FCM token", error: error.message });
   }
 };
 
