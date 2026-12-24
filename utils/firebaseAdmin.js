@@ -75,12 +75,12 @@ export const sendCustomerPushNotification = async (token, order) => {
   }
 
   const title = isOutForDelivery
-    ? "Your Azzipizza order is out for delivery!"
-    : "Your Azzipizza order is ready for pickup!";
+    ? "Il tuo ordine Azzipizza è in consegna!"
+    : "Il tuo ordine Azzipizza è pronto per il ritiro!";
 
   const body = isOutForDelivery
-    ? "Hot and fresh pizza is on the way to you."
-    : "You can pick up your order at Via Frassinago 16b, Bologna.";
+    ? "La tua pizza calda e fresca sta arrivando da te."
+    : "Puoi ritirare il tuo ordine in Via Frassinago 16b, Bologna.";
 
   const clientUrl = (process.env.CLIENT_URL || "https://www.azzipizza.it").replace(/\/+$/, "");
 
